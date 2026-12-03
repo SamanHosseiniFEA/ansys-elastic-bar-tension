@@ -1,0 +1,43 @@
+/PREP7
+/TITLE, Elastic rectangular bar under uniform axial traction
+/UNITS,MPA
+! Consistent units: mm, N and MPa.
+bar_length = 100
+bar_width = 20
+bar_height = 10
+youngs_modulus = 200000
+poisson_ratio = 0.3
+traction = 100
+element_size = 5
+ET,1,SOLID185
+MP,EX,1,youngs_modulus
+MP,PRXY,1,poisson_ratio
+BLOCK,0,bar_length,0,bar_width,0,bar_height
+ESIZE,element_size
+MSHKEY,1
+MSHAPE,0,3D
+VMESH,ALL
+
+! Restrain one normal degree of freedom on each coordinate plane.
+! The other directions remain free to follow the Poisson contraction.
+NSEL,S,LOC,X,0
+CM,AXIAL_SUPPORT,NODE
+D,ALL,UX,0
+NSEL,S,LOC,Y,0
+D,ALL,UY,0
+NSEL,S,LOC,Z,0
+D,ALL,UZ,0
+
+! MAPDL positive pressure acts inward, so use negative pressure for tension.
+NSEL,S,LOC,X,bar_length
+CM,LOADED_END,NODE
+SF,ALL,PRES,-traction
+ALLSEL,ALL
+FINISH
+
+/SOLU
+ANTYPE,STATIC
+NLGEOM,OFF
+OUTRES,ALL,LAST
+SOLVE
+FINISH
